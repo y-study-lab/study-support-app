@@ -7,6 +7,7 @@ use App\Http\Controllers\TypingController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\RankingController;
+use App\Http\Controllers\EnglishWordController;
 
 // ホームページ
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
@@ -42,6 +43,11 @@ Route::get('/typing/history', [TypingController::class, 'history'])->name('typin
 // ランキング
 Route::get('/ranking', [RankingController::class, 'index'])->name('ranking.index');
 
+// 英単語学習
+Route::get('/english-words', [EnglishWordController::class, 'index'])->name('english-words.index');
+Route::post('/english-words/start-session', [EnglishWordController::class, 'startSession'])->name('english-words.start-session');
+Route::post('/english-words/end-session', [EnglishWordController::class, 'endSession'])->name('english-words.end-session');
+
 // 管理者ログイン（未認証でもアクセス可）
 Route::get('/admin/login', [AdminController::class, 'login'])->name('admin.login');
 Route::post('/admin/login', [AdminController::class, 'authenticate'])->name('admin.authenticate');
@@ -72,5 +78,6 @@ Route::middleware('auth')->group(function () {
 // 認証不要なルート（check-answerをここに移動）
 Route::post('/typing/check-answer', [TypingController::class, 'checkAnswer'])->name('typing.check-answer');
 Route::post('/typing/get-next-question', [TypingController::class, 'getNextQuestion'])->name('typing.get-next-question');
+Route::post('/typing/record-session', [TypingController::class, 'recordSession'])->name('typing.record-session');
 
 require __DIR__ . '/auth.php';

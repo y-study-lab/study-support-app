@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Question;
 use App\Models\Category;
 use App\Models\Answer;
+use App\Models\LearningSession;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class TypingController extends Controller
@@ -269,5 +270,36 @@ class TypingController extends Controller
     public function result()
     {
         return view('typing.result');
+    }
+
+    // プログラミング学習セッション記録
+    public function recordSession(Request $request)
+    {
+        $request->validate([
+            'started_at' => 'required|integer',
+            'duration' => 'required|integer|min:0',
+        ]);
+
+        if (!auth()->check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ログインが必要です'
+            ], 401);
+        }
+
+        $startedAt = \Carbon\Carbon::createFromTimestampMs($request->started_at);
+
+        LearningSession::create([
+            'user_id' => auth()->id(),
+            'learning_type' => 'programming',
+            'started_at' => $startedAt,
+            'ended_at' => $startedAt->copy()->addSeconds($request->duration),
+            'duration' => $request->duration,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => '学習セッションを記録しました',
+        ]);
     }
 }

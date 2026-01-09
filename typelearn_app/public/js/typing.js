@@ -542,6 +542,7 @@ function initializeResultDisplay() {
         sessionStorage.getItem("typing_total_questions") || 5;
     const elapsedTime =
         sessionStorage.getItem("typing_elapsed_time") || "00:00";
+    const startTime = sessionStorage.getItem("typing_start_time");
 
     // 正解率を計算
     const correctRate =
@@ -555,7 +556,40 @@ function initializeResultDisplay() {
     document.getElementById("elapsed-time").textContent = elapsedTime;
     document.getElementById("correct-rate").textContent = correctRate + "%";
 
+    // 学習セッションを記録
+    if (startTime) {
+        const startTimeMs = parseInt(startTime);
+        const elapsed = Math.floor((Date.now() - startTimeMs) / 1000);
+        recordLearningSession(startTimeMs, elapsed);
+    }
+
     // セッションストレージはランキング登録まで保持（登録後にクリア）
+}
+
+/**
+ * 学習セッションをサーバーに記録
+ */
+function recordLearningSession(startTimeMs, duration) {
+    fetch("/typing/record-session", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({
+            started_at: startTimeMs,
+            duration: duration,
+        }),
+    })
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.success) {
+                console.log("学習セッションを記録しました");
+            }
+        })
+        .catch((error) => {
+            console.error("学習セッションの記録に失敗しました:", error);
+        });
 }
 
 // ========================================

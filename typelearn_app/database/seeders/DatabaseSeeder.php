@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
                 SqlQuestionSeeder::class,
                 LaravelQuestionSeeder::class,
                 UserSeeder::class,        // ユーザーを作成
+                EnglishWordSeeder::class,  // 英単語を追加
             ]);
         });
 }

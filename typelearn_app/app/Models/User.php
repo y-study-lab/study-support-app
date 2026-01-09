@@ -56,4 +56,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Answer::class);
     }
+
+    public function learningSessions()
+    {
+        return $this->hasMany(LearningSession::class);
+    }
+
+    public function groups()
+    {
+        return $this->belongsToMany(Group::class, 'group_user');
+    }
 }
