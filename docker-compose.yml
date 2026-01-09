@@ -29,8 +29,6 @@ services:
     environment:
       MYSQL_DATABASE: typelearn_db
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_USER: root
-      MYSQL_PASSWORD: root
     ports:
       - "3308:3306"
     volumes:
